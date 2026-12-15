@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>प्रमाणपत्र</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 420px; margin: 24px auto; padding: 0 16px; }
+    label { display: block; font-weight: bold; margin-top: 12px; }
+    input, button { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 4px; font-size: 16px; }
+    button { background: #1a73e8; color: #fff; border: 0; border-radius: 6px; margin-top: 20px; }
+    button:disabled { background: #999; }
+    #msg { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h2>श्रीमंत महाराजा यशवंतराव होळकर(प्रथम) राज्याभिषेक दिन सोहळा समिती</h2>
+  <h2>प्रमाणपत्र डाउनलोड करा</h2>
+  <p>फॉर्ममध्ये भरलेला ई-मेल आणि संपर्क क्रमांक टाका.</p>
+  <label>ई-मेल<input id="email" type="email"></label>
+  <label>संपर्क क्रमांक<input id="phone" type="tel"></label>
+  <button id="btn" onclick="go()">Download Certificate</button>
+  <div id="msg"></div>
+
+  <script>
+    const SCRIPT_URL = 'PASTE_YOUR_EXEC_LINK_HERE';
+    const show = t => document.getElementById('msg').textContent = t;
+
+    async function go() {
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      if (!email || !phone) return show('ई-मेल आणि संपर्क क्रमांक आवश्यक आहे.');
+
+      const btn = document.getElementById('btn');
+      btn.disabled = true; show('प्रमाणपत्र तयार होत आहे, कृपया थांबा...');
+      try {
+        const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ email, phone }) });
+        const r = await res.json();
+        if (r.error) throw new Error(r.error);
+
+        const bytes = Uint8Array.from(atob(r.data), c => c.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+        const a = document.createElement('a');
+        a.href = url; a.download = r.filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        document.getElementById('msg').innerHTML =
+          'झाले! डाउनलोड सुरू न झाल्यास <a href="' + url + '" download="' + r.filename + '">येथे क्लिक करा</a>.';
+      } catch (e) {
+        show(e.message || 'काहीतरी चूक झाली. पुन्हा प्रयत्न करा.');
+      }
+      btn.disabled = false;
+    }
+  </script>
+</body>
+</html>
