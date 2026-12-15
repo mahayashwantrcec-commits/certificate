@@ -34,8 +34,11 @@
       const btn = document.getElementById('btn');
       btn.disabled = true; show('प्रमाणपत्र तयार होत आहे, कृपया थांबा...');
       try {
-        const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ email, phone }) });
-        const r = await res.json();
+       const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ email, phone }) });
+const txt = await res.text();
+let r;
+try { r = JSON.parse(txt); }
+catch (x) { throw new Error('Server said: ' + txt.replace(/<[^>]+>/g, ' ').slice(0, 250)); }
         if (r.error) throw new Error(r.error);
 
         const bytes = Uint8Array.from(atob(r.data), c => c.charCodeAt(0));
